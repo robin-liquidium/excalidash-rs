@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1
+# syntax=docker/dockerfile:1.7
 # ExcaliDash (Rust backend + bundled upstream frontend) in a single scratch image.
 
 ARG FRONTEND_IMAGE=zimengxiong/excalidash-frontend:0.6.5
@@ -9,14 +9,22 @@ FROM rust:1-alpine AS build
 ARG FEATURES=""
 RUN apk add --no-cache musl-dev
 WORKDIR /src
-# Dependency layer (cached until Cargo.toml/Cargo.lock change).
-COPY Cargo.toml Cargo.lock build.rs VERSION ./
+# Dependency layer (cached until Cargo.toml/Cargo.lock/prisma/vendor change; VERSION bumps
+# happen after this layer so they only recompile excalidash-rs, not its dependencies).
+COPY Cargo.toml Cargo.lock build.rs ./
 COPY prisma ./prisma
 COPY vendor ./vendor
-RUN mkdir src && echo 'fn main(){}' > src/main.rs && echo '' > src/lib.rs \
-    && cargo build --release --locked --features "$FEATURES" && rm -rf src target/release/.fingerprint/excalidash*
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+    --mount=type=cache,target=/usr/local/cargo/git \
+    mkdir src && echo 'fn main(){}' > src/main.rs && echo '' > src/lib.rs \
+    && cargo build --release --locked --features "$FEATURES" \
+    && rm -rf src target/release/.fingerprint/excalidash*
+COPY VERSION ./
 COPY src ./src
-RUN cargo build --release --locked --features "$FEATURES" && cp target/release/excalidash-rs /excalidash-rs
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+    --mount=type=cache,target=/usr/local/cargo/git \
+    cargo build --release --locked --features "$FEATURES" \
+    && cp target/release/excalidash-rs /excalidash-rs
 
 # --- frontend: unmodified upstream build, compressible assets stored as .gz -----
 FROM ${FRONTEND_IMAGE} AS frontend-src
