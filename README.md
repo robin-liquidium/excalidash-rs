@@ -100,7 +100,7 @@ Everything ExcaliDash 0.6.5 does, including:
 - `.excalidash` import/export, legacy SQLite import, libraries
 - Scheduled SQLite backups, audit log, rate limits, CSRF, upstream's security headers and CSP
 
-The full route-by-route and feature-by-feature matrix, plus every known difference, is in
+Known differences vs upstream and crate justifications are documented in
 [UPGRADING.md](UPGRADING.md#remaining-differences).
 
 ## How it's verified

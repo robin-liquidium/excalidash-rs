@@ -12,7 +12,7 @@ Goal: drop-in Rust replacement for the ExcaliDash **0.6.5** backend. The unmodif
 
 - Write SQL in SQLite dialect with `?N` placeholders through `crate::sql`; `src/sql/pg.rs` translates it for PostgreSQL (add any new `BOOLEAN` or `TIMESTAMP(3)` columns to `BOOL_COLUMNS` / `TIMESTAMP_COLUMNS`).
 - Store timestamps as integer milliseconds (`chrono::Utc::now().timestamp_millis()`), matching Prisma's SQLite representation; accept legacy TEXT timestamps when reading.
-- Always update `updatedAt` on mutations (Prisma `@updatedAt` is application-level, not a DB trigger).
+- Always update `updatedAt` on mutations for models that define it (Prisma `@updatedAt` is application-level, not a DB trigger; e.g. `RefreshToken` has no `updatedAt` column).
 - Booleans are `0`/`1` in SQLite; keep `PRAGMA foreign_keys = ON` semantics intact.
 
 ## Express & JS quirks to keep
