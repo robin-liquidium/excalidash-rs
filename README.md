@@ -59,11 +59,11 @@ the logs: `docker compose logs app | grep 'BOOTSTRAP SETUP'`.
 - The container listens on **8080** and runs as uid **1001**. Data lives in `/app/prisma`,
   backups in `/app/backups`.
 - **All upstream environment variables are supported**, e.g. `AUTH_MODE`, `FRONTEND_URL`,
-  `TRUST_PROXY`, OIDC, S3, mail and backups. See [PARITY.md](PARITY.md) for the few Rust-only
+  `TRUST_PROXY`, OIDC, S3, mail and backups. See [UPGRADING.md](UPGRADING.md#remaining-differences) for the few Rust-only
   ones (e.g. `FRONTEND_DIST_DIR=none` for API-only mode).
 - Healthcheck built in: `/app/excalidash-rs healthcheck`.
 - Optional: `EXCALIDASH_THEME_FOLLOW_SYSTEM=true` makes the UI follow your OS light/dark mode
-  (Rust-only; see [PARITY.md](PARITY.md)).
+  (Rust-only; see [UPGRADING.md](UPGRADING.md#remaining-differences)).
 
 ### Already running ExcaliDash?
 
@@ -101,7 +101,7 @@ Everything ExcaliDash 0.6.5 does, including:
 - Scheduled SQLite backups, audit log, rate limits, CSRF, upstream's security headers and CSP
 
 The full route-by-route and feature-by-feature matrix, plus every known difference, is in
-[PARITY.md](PARITY.md).
+[UPGRADING.md](UPGRADING.md#remaining-differences).
 
 ## How it's verified
 
@@ -145,7 +145,7 @@ same commit built with `FEATURES=postgres`, against PostgreSQL 17.
   Rust (`tests/*.rs`). They run black-box against the real binary, with in-module unit tests
   where upstream tested internals. `image-export.integration.ts` tests a frontend utility, and
   the frontend is unchanged here. On PostgreSQL, 2 SQLite-only backup/vacuum tests skip
-  themselves. The test mapping is in [PARITY.md](PARITY.md).
+  themselves. The test mapping is in [UPGRADING.md](UPGRADING.md#remaining-differences).
 - **Playwright e2e:** `tests/e2e/run.sh` runs the unmodified upstream suite in upstream's own
   layout (Vite dev frontend → Rust backend).
   - Results: anonymous 70/70 and authenticated 6/6, plus 1 skipped by upstream design (opt-in
